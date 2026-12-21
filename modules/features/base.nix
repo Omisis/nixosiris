@@ -11,6 +11,16 @@
 
       networking.networkmanager.enable = true;
 
+      nix.settings = {
+        experimental-features = [ "nix-command" "flakes" ];
+        auto-optimise-store = true;
+      };
+      nix.gc = {
+        automatic = true;
+        dates = "weekly";
+        options = "--delete-older-than 14d";
+      };
+
       time.timeZone = "Europe/Paris";
       i18n.defaultLocale = "fr_FR.UTF-8";
       i18n.extraLocaleSettings = {
@@ -69,7 +79,15 @@
       networking.firewall.allowedTCPPorts = [ 53317 ];
       networking.firewall.allowedUDPPorts = [ 53317 ];
 
-      environment.shellAliases.omisium = "sudo nixos-rebuild switch --flake /home/omisium/code/nix#omisium";
+      environment.shellAliases = {
+        omisium = "(cd ~/code/nix && nixos-rebuild switch --flake --sudo)";
+        ns = "(cd ~/code/nix && nixos-rebuild switch --flake --sudo)";
+        nb = "(cd ~/code/nix && nixos-rebuild boot --flake --sudo)";
+        nt = "(cd ~/code/nix && nixos-rebuild test --flake --sudo)";
+        np = "(cd ~/code/nix && git pull origin)";
+        nf = "(cd ~/code/nix && nix flake update)";
+        cln = "sudo nix-collect-garbage -d && sudo nix-store --optimise";
+      };
       nixpkgs.config.allowUnfree = true;
 
       hardware.wooting.enable = true;
