@@ -156,7 +156,5 @@
         nvidiaSettings = true;
         package = config.boot.kernelPackages.nvidiaPackages.latest;
       };
-
-      system.stateVersion = "26.05";
     };
 }

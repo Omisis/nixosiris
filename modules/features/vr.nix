@@ -1,4 +1,4 @@
-{ self, ... }: {
+{ ... }: {
   flake.nixosModules.feature-vr = { pkgs, ... }: {
     boot.kernelModules = [ "uinput" ];
 
