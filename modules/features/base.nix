@@ -86,7 +86,6 @@
               --add-flags "--ozone-platform=x11"
           '';
         }))
-        goxlr-utility
         osu-lazer-bin
         qpwgraph
         easyeffects
@@ -108,7 +107,6 @@
         python3Packages.pygobject3
         desktop-file-utils
         anydesk
-        alvr
         photocraft
         proton-vpn
         (kdePackages.wallpaper-engine-plugin.overrideAttrs (old: {
