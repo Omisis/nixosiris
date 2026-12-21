@@ -6,13 +6,6 @@
       wayvr
     ];
 
-    # ALVR: native Linux VR streamer, used together with SteamVR (ALVR runs as
-    # a SteamVR driver/overlay, streaming to a standalone headset).
-    programs.alvr = {
-      enable = true;
-      openFirewall = true;
-    };
-
     services.wivrn = {
       enable = true;
       openFirewall = true;
