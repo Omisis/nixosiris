@@ -20,10 +20,11 @@
       steam.importOXRRuntimes = true;
       steam.package = pkgs.steam;
 
-      config.enable = true;
-      config.json = {
-        application = [ pkgs.wayvr ];
-      };
+      # Configuration volontairement non déclarative : WiVRn lit et écrit
+      # ~/.config/wivrn/config.json, modifiable depuis le dashboard et conservé
+      # entre les démarrages. `config.enable` ferait passer un fichier en
+      # /nix/store avec -f, qui écraserait à chaque démarrage les réglages du
+      # dashboard (et dupliquerait wayvr avec environment.systemPackages).
     };
 
     # WiVRn relies on mDNS/Avahi (port 5353/UDP) for the headset to discover
