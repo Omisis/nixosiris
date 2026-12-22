@@ -46,13 +46,6 @@
       services.scx-loader.enable = true;
       services.scx-loader.config.default_sched = "scx_lavd";
 
-      # Webcam virtuelle Iriun.
-      boot.kernelModules = [ "v4l2loopback" ];
-      boot.extraModulePackages = [ config.boot.kernelPackages.v4l2loopback ];
-      boot.extraModprobeConfig = ''
-        options v4l2loopback exclusive_caps=1 card_label="Iriun Webcam"
-      '';
-
       # Override the OS-reported logo name.
       system.nixos.extraOSReleaseArgs = {
         LOGO = "omisium";

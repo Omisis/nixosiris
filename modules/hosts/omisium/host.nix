@@ -12,6 +12,7 @@
       }
       self.nixosModules.host-omisium-hardware
       self.nixosModules.feature-base
+      self.nixosModules.feature-iriun
       self.nixosModules.feature-vr
     ];
   };
