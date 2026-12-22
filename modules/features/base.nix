@@ -2,16 +2,75 @@
 {
   flake.nixosModules.feature-base =
     { config, pkgs, inputs, ... }:
+    let
+      logoDir = ./omisium-logos;
+
+      # Thème SDDM Omisium : thème Breeze avec le logo Omisium.
+      omisiumSddmTheme = pkgs.runCommand "sddm-omisium" { } ''
+        mkdir -p $out/share/sddm/themes/omisium
+        cp -r ${pkgs.kdePackages.plasma-desktop}/share/sddm/themes/breeze/. $out/share/sddm/themes/omisium/
+        sed -i "s|^logo=.*|logo=${logoDir + "/logo-256.png"}|" $out/share/sddm/themes/omisium/theme.conf
+        sed -i "s|^showlogo=.*|showlogo=true|" $out/share/sddm/themes/omisium/theme.conf
+      '';
+
+      omisiumIcons = pkgs.runCommand "omisium-icons" { } ''
+        mkdir -p $out/share/icons/hicolor/16x16/apps
+        cp ${logoDir + "/logo-16.png"} $out/share/icons/hicolor/16x16/apps/omisium.png
+        mkdir -p $out/share/icons/hicolor/22x22/apps
+        cp ${logoDir + "/logo-22.png"} $out/share/icons/hicolor/22x22/apps/omisium.png
+        mkdir -p $out/share/icons/hicolor/24x24/apps
+        cp ${logoDir + "/logo-24.png"} $out/share/icons/hicolor/24x24/apps/omisium.png
+        mkdir -p $out/share/icons/hicolor/32x32/apps
+        cp ${logoDir + "/logo-32.png"} $out/share/icons/hicolor/32x32/apps/omisium.png
+        mkdir -p $out/share/icons/hicolor/48x48/apps
+        cp ${logoDir + "/logo-48.png"} $out/share/icons/hicolor/48x48/apps/omisium.png
+        mkdir -p $out/share/icons/hicolor/64x64/apps
+        cp ${logoDir + "/logo-64.png"} $out/share/icons/hicolor/64x64/apps/omisium.png
+        mkdir -p $out/share/icons/hicolor/128x128/apps
+        cp ${logoDir + "/logo-128.png"} $out/share/icons/hicolor/128x128/apps/omisium.png
+        mkdir -p $out/share/icons/hicolor/256x256/apps
+        cp ${logoDir + "/logo-256.png"} $out/share/icons/hicolor/256x256/apps/omisium.png
+        mkdir -p $out/share/icons/hicolor/512x512/apps
+        cp ${logoDir + "/logo-512.png"} $out/share/icons/hicolor/512x512/apps/omisium.png
+      '';
+    in
     {
       boot.loader.systemd-boot.enable = true;
       boot.loader.efi.canTouchEfiVariables = true;
       boot.kernelPackages = pkgs.linuxPackages_zen;
+      boot.plymouth.enable = true;
+      boot.plymouth.logo = logoDir + "/logo-48.png";
       powerManagement.cpuFreqGovernor = "performance";
 
       # Ordonnanceur sched_ext (BPF) orienté réactivité/jeu, piloté par scx_loader.
       services.scx-loader.enable = true;
       services.scx-loader.config.default_sched = "scx_lavd";
-      boot.supportedFilesystems = [ "ntfs" ];
+
+      # Webcam virtuelle Iriun.
+      boot.kernelModules = [ "v4l2loopback" ];
+      boot.extraModulePackages = [ config.boot.kernelPackages.v4l2loopback ];
+      boot.extraModprobeConfig = ''
+        options v4l2loopback exclusive_caps=1 card_label="Iriun Webcam"
+      '';
+
+      # Override the OS-reported logo name.
+      system.nixos.extraOSReleaseArgs = {
+        LOGO = "omisium";
+      };
+
+      boot.supportedFilesystems = [ "ntfs" "exfat" ];
+
+      # Disques externes montés au démarrage (UUID relevés le 22/12/2026).
+      fileSystems."/mnt/1TO" = {
+        device = "/dev/disk/by-uuid/AAA4B2EFA4B2BD5F";
+        fsType = "ntfs3";
+        options = [ "defaults" "nofail" "x-gvfs-show" "uid=1000" "gid=100" "dmask=022" "fmask=133" ];
+      };
+      fileSystems."/mnt/4TO" = {
+        device = "/dev/disk/by-uuid/EFDB-CDA2";
+        fsType = "exfat";
+        options = [ "defaults" "nofail" "x-gvfs-show" "uid=1000" "gid=100" "umask=022" ];
+      };
 
       networking.networkmanager.enable = true;
 
@@ -45,6 +104,7 @@
       networking.firewall.trustedInterfaces = [ "tailscale0" ];
       services.xserver.enable = true;
       services.displayManager.sddm.enable = true;
+      services.displayManager.sddm.theme = "omisium";
       services.desktopManager.plasma6.enable = true;
       services.xserver.xkb = {
         layout = "fr";
@@ -66,7 +126,7 @@
       users.users.omisium = {
         isNormalUser = true;
         description = "omisium";
-        extraGroups = [ "networkmanager" "wheel" "input" ];
+        extraGroups = [ "networkmanager" "wheel" "input" "video" ];
         packages = with pkgs; [ kdePackages.kate ];
       };
 
@@ -80,6 +140,7 @@
       };
 
       programs.firefox.enable = true;
+      programs.streamcontroller.enable = true;
 
       # LocalSend: open port 53317 (TCP/UDP) permanently in the firewall.
       networking.firewall.allowedTCPPorts = [ 53317 ];
@@ -156,6 +217,8 @@
         qt6.qtwebengine
         qt6.qtmultimedia
         qdirstat
+        omisiumSddmTheme
+        omisiumIcons
       ];
 
       # GameMode : gouverneur performance + priorité du jeu à la demande
