@@ -7,6 +7,10 @@
       boot.loader.efi.canTouchEfiVariables = true;
       boot.kernelPackages = pkgs.linuxPackages_zen;
       powerManagement.cpuFreqGovernor = "performance";
+
+      # Ordonnanceur sched_ext (BPF) orienté réactivité/jeu, piloté par scx_loader.
+      services.scx-loader.enable = true;
+      services.scx-loader.config.default_sched = "scx_lavd";
       boot.supportedFilesystems = [ "ntfs" ];
 
       networking.networkmanager.enable = true;
@@ -37,6 +41,8 @@
 
       services.goxlr-utility.enable = true;
       services.openssh.enable = true;
+      services.tailscale.enable = true;
+      networking.firewall.trustedInterfaces = [ "tailscale0" ];
       services.xserver.enable = true;
       services.displayManager.sddm.enable = true;
       services.desktopManager.plasma6.enable = true;
@@ -149,10 +155,23 @@
         qt6.qtwebchannel
         qt6.qtwebengine
         qt6.qtmultimedia
+        qdirstat
       ];
+
+      # GameMode : gouverneur performance + priorité du jeu à la demande
+      # (à activer par jeu avec l'option de lancement Steam `gamemoderun`).
+      programs.gamemode.enable = true;
 
       programs.steam = {
         enable = true;
+
+        # Outils disponibles dans l'environnement FHS de Steam, à utiliser via
+        # les options de lancement, par ex. : gamemoderun mangohud %command%
+        extraPackages = with pkgs; [
+          gamemode
+          mangohud
+          gamescope
+        ];
 
         extraCompatPackages = with pkgs; [
           proton-ge-bin
