@@ -67,9 +67,11 @@
       boot.kernelModules = [ "v4l2loopback" ];
       boot.extraModulePackages = [ config.boot.kernelPackages.v4l2loopback ];
       boot.extraModprobeConfig = ''
-        # Pas d'espace dans card_label : le noyau découpe les paramètres de
-        # module sur les espaces, les guillemets ne sont pas interprétés.
-        options v4l2loopback exclusive_caps=1 devices=1 card_label=Iriun
+        # Guillemets échappés : modprobe retire sinon les guillemets et le
+        # noyau découpe card_label sur l'espace (« unknown parameter
+        # 'Webcam' ignored », label réduit à « Iriun »). Iriun Webcam exige
+        # le nom complet pour reconnaître son périphérique virtuel.
+        options v4l2loopback exclusive_caps=1 devices=1 card_label=\"Iriun Webcam\"
       '';
 
       environment.systemPackages = [ iriunwebcam ];
